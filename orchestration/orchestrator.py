@@ -1,4 +1,10 @@
-from AGENTS import claims_agent, compliance_agent, coverage_agent, escalation_agent, intake_agent
+from AGENTS import (
+    claims_agent,
+    compliance_agent,
+    coverage_agent,
+    escalation_agent,
+    intake_agent,
+)
 from safety.policy import authorize
 
 
@@ -10,7 +16,12 @@ def run(case: dict) -> dict:
         "compliance": compliance_agent.run(case),
         "escalation": escalation_agent.run(case),
     }
-    governance = authorize("release_insurance_support_package", case.get("governance", {}))
+    governance = authorize(
+        "release_insurance_support_package", case.get("governance", {})
+    )
     result["governance"] = governance
     result["released"] = governance["allowed"]
+    result["final_action"] = (
+        "release_support_package" if result["released"] else "human_review"
+    )
     return result
